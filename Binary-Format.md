@@ -55,6 +55,7 @@ field offsets       {depends on size enum and field count}
 
 Each field has a type code (uint8), an optional length (some fields don't need it), and the data.
 
+More detailed docs on each field can be found [here](https://github.com/blacklabeldata/namedtuple/wiki/Data-Types).
 
 # Example Encoding
 
