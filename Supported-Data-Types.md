@@ -89,29 +89,30 @@ For example, an unsigned 32-bit integer `32000` normally uses 4 bytes; however, 
 
 | Name of Type Code     | Decimal Value | Hex Value | Description                       |
 |-----------------------|---------------|-----------|-----------------------------------|
-| Byte                  |             7 |      0x07 | signed 8-bit integer              |
+| **Bytes**             |               |           |                                   |
+| Signed Byte           |             7 |      0x07 | signed 8-bit integer              |
 | Unsigned Byte         |            12 |      0x0C | unsigned 8-bit integer            |
 |                       |               |           |                                   |
-| 8-bit Short           |            17 |      0x11 | signed 16-bit integer <= +/-2^7   |
-| 16-bit Short          |            18 |      0x12 | signed 16-bit integer             |
-|                       |               |           |                                   |
+| **Shorts**            |               |           |                                   |
+| 8-bit Signed Short    |            17 |      0x11 | signed 16-bit integer <= +/-2^7   |
+| 16-bit Signed Short   |            18 |      0x12 | signed 16-bit integer             |
 | 8-bit Unsigned Short  |            23 |      0x17 | unsigned 16-bit integer <= 2^8    |
 | 16-bit Unsigned Short |            24 |      0x18 | unsigned 16-bit integer           |
 |                       |               |           |                                   |
-| 8-bit Int             |            29 |      0x1D | signed 32-bit integer <= +/-2^7   |
-| 16-bit Int            |            30 |      0x1E | signed 32-bit integer <= +/-2^15  |
-| 32-bit Int            |            31 |      0x1F | signed 32-bit integer             |
-|                       |               |           |                                   |
+| **Ints**              |               |           |                                   |
+| 8-bit Signed Int      |            29 |      0x1D | signed 32-bit integer <= +/-2^7   |
+| 16-bit Signed Int     |            30 |      0x1E | signed 32-bit integer <= +/-2^15  |
+| 32-bit Signed Int     |            31 |      0x1F | signed 32-bit integer             |
 | 8-bit Unsigned Int    |            36 |      0x24 | unsigned 32-bit integer <= 2^8    |
 | 16-bit Unsigned Int   |            37 |      0x25 | unsigned 32-bit integer <= 2^16   |
 | 32-bit Unsigned Int   |            38 |      0x26 | unsigned 32-bit integer           |
 |                       |               |           |                                   |
-| 8-bit Long            |            43 |      0x2B | signed 64-bit integer <= +/-2^7   |
-| 16-bit Long           |            44 |      0x2C | signed 64-bit integer <= +/-2^15  |
-| 32-bit Long           |            45 |      0x2D | signed 64-bit integer <= +/-2^31  |
-| 64-bit Long           |            46 |      0x2E | signed 64-bit integer             |
-|                       |               |           |                                   |
-| 8-bit Unsigned Long   |            51 |      0x33 | unsigned 64-bit integer <= 255    |
+| **Longs**             |               |           |                                   |
+| 8-bit Signed Long     |            43 |      0x2B | signed 64-bit integer <= +/-2^7   |
+| 16-bit Signed Long    |            44 |      0x2C | signed 64-bit integer <= +/-2^15  |
+| 32-bit Signed Long    |            45 |      0x2D | signed 64-bit integer <= +/-2^31  |
+| 64-bit Signed Long    |            46 |      0x2E | signed 64-bit integer             |
+| 8-bit Unsigned Long   |            51 |      0x33 | unsigned 64-bit integer <= 2^8    |
 | 16-bit Unsigned Long  |            52 |      0x34 | unsigned 64-bit integer <= 2^16   |
 | 32-bit Unsigned Long  |            53 |      0x35 | unsigned 64-bit integer <= 2^32   |
 | 64-bit Unsigned Long  |            54 |      0x36 | unsigned 64-bit integer           |
