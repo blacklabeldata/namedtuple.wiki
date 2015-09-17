@@ -50,10 +50,10 @@ Several optimizations were made in the design to facilitate smaller encodings at
 
 Booleans are represented as a single byte, the type code. They are the only type which do not also have field data along with the type code. The type code itself represents the boolean value.
 
-| Name of Type Code        | Decimal Value | Bytes of Content Length |
-|--------------------------|---------------|-------------------------|
-| True                     |           1   |                      0  |
-| False                    |           2   |                      0  |
+| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
+|--------------------------|---------------|-----------|-------------------------|
+| True                     |             1 |      0x01 |                     N/A |
+| False                    |             2 |      0x02 |                     N/A |
 
 ### Boolean Arrays
 
@@ -71,105 +71,108 @@ For instance, if there are only 200 elements in the list, a single unsigned byte
 | 32-bit Boolean Array     |             5 |       0x5 |                      4  |
 | 64-bit Boolean Array     |             6 |       0x6 |                      8  |
 
-### Signed 8-bit integers
+### Signed and Unsigned integers
 ---
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| ByteCode                 |            7  |      0x07 |                       0 |
-| ByteArray8Code           |            8  |      0x08 |                       1 |
-| ByteArray16Code          |            9  |      0x09 |                       2 |
-| ByteArray32Code          |           10  |      0x0A |                       4 |
-| ByteArray64Code          |           11  |      0x0B |                       8 |
+All integers, both signed and unsigned behave the same. They all have a type code and followed by the value. There is no need for field length.
 
-### Unsigned 8-bit integers
+Integers use this terminology:
+- 8-bit - *Bytes*
+- 16-bit - *Shorts*
+- 32-bit - *Ints*
+- 64-bit - *Longs*
+
+As mentioned in the optimizations, integers are encoded to use the smallest possible size and still remain accurate. This is why there may be multiple type codes for the same integer bit-length.
+
+For example, an unsigned 32-bit integer `32000` normally uses 4 bytes; however, in this case it can be stored in 2 bytes without losing any accuracy. So in order to save the 2 bytes, the 32-bit integer is stored as 2 bytes when encoded. When decoded, it should be changed back into a 32-bit integer.
+
+
+| Name of Type Code     | Decimal Value | Hex Value | Description                       |
+|-----------------------|---------------|-----------|-----------------------------------|
+| Byte                  |             7 |      0x07 | signed 8-bit integer              |
+| Unsigned Byte         |            12 |      0x0C | unsigned 8-bit integer            |
+|                       |               |           |                                   |
+| 8-bit Short           |            17 |      0x11 | signed 16-bit integer <= +/-2^7   |
+| 16-bit Short          |            18 |      0x12 | signed 16-bit integer             |
+|                       |               |           |                                   |
+| 8-bit Unsigned Short  |            23 |      0x17 | unsigned 16-bit integer <= 2^8    |
+| 16-bit Unsigned Short |            24 |      0x18 | unsigned 16-bit integer           |
+|                       |               |           |                                   |
+| 8-bit Int             |            29 |      0x1D | signed 32-bit integer <= +/-2^7   |
+| 16-bit Int            |            30 |      0x1E | signed 32-bit integer <= +/-2^15  |
+| 32-bit Int            |            31 |      0x1F | signed 32-bit integer             |
+|                       |               |           |                                   |
+| 8-bit Unsigned Int    |            36 |      0x24 | unsigned 32-bit integer <= 2^8    |
+| 16-bit Unsigned Int   |            37 |      0x25 | unsigned 32-bit integer <= 2^16   |
+| 32-bit Unsigned Int   |            38 |      0x26 | unsigned 32-bit integer           |
+|                       |               |           |                                   |
+| 8-bit Long            |            43 |      0x2B | signed 64-bit integer <= +/-2^7   |
+| 16-bit Long           |            44 |      0x2C | signed 64-bit integer <= +/-2^15  |
+| 32-bit Long           |            45 |      0x2D | signed 64-bit integer <= +/-2^31  |
+| 64-bit Long           |            46 |      0x2E | signed 64-bit integer             |
+|                       |               |           |                                   |
+| 8-bit Unsigned Long   |            51 |      0x33 | unsigned 64-bit integer <= 255    |
+| 16-bit Unsigned Long  |            52 |      0x34 | unsigned 64-bit integer <= 2^16   |
+| 32-bit Unsigned Long  |            53 |      0x35 | unsigned 64-bit integer <= 2^32   |
+| 64-bit Unsigned Long  |            54 |      0x36 | unsigned 64-bit integer           |
+
+
+### Signed and Unsigned integer arrays
 ---
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| UnsignedByteCode         |            12 |      0x0C |                       0 |
-| UnsignedByteArray8Code   |            13 |      0x0D |                       1 |
-| UnsignedByteArray16Code  |            14 |      0x0E |                       2 |
-| UnsignedByteArray32Code  |            15 |      0x0F |                       4 |
-| UnsignedByteArray64Code  |            16 |      0x10 |                       8 |
+Unlike their singular counterparts, integer arrays have a type code, a length (number of elements) and the content.
 
-### Signed 16-bit integers
----
+Arrays also encode integers with their full bit-lengths. For instance, in an array, all 16, 32 and 64-bit integers are not shrank based on the most efficient encoding. The tradeoff here is speed vs. size.
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| Short8Code               |            17 |      0x11 |                      0  |
-| Short16Code              |            18 |      0x12 |                      0  |
-| ShortArray8Code          |            19 |      0x13 |                      1  |
-| ShortArray16Code         |            20 |      0x14 |                      2  |
-| ShortArray32Code         |            21 |      0x15 |                      4  |
-| ShortArray64Code         |            22 |      0x16 |                      8  |
+#### Array length encoding
 
-### Unsigned 16-bit integers
----
+After the type code, lengths come next. Length is the number of elements, NOT the number of bytes. This means that the type code determines the number of bytes per element in the array.
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| UnsignedShort8Code       |            23 |      0x17 |                       0 |
-| UnsignedShort16Code      |            24 |      0x18 |                       0 |
-| UnsignedShortArray8Code  |            25 |      0x19 |                       1 |
-| UnsignedShortArray16Code |            26 |      0x1A |                       2 |
-| UnsignedShortArray32Code |            27 |      0x1B |                       4 |
-| UnsignedShortArray64Code |            28 |      0x1C |                       8 |
+Array lengths are encoded in the most efficient way possible. For example, an array with 8 elements can store the length in a single unsigned byte. However, a an array with 300 elements can no longer be stored in a single byte and must use 2 bytes (unsigned short). Using 4 or 8 bytes would be wasteful therefore we stop at using 2 bytes to encode the length. This same technique is used for larger arrays as well.
 
-### Signed 32-bit integers
----
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| Int8Code                 |            29 |      0x1D |                      0  |
-| Int16Code                |            30 |      0x1E |                      0  |
-| Int32Code                |            31 |      0x1F |                      0  |
-| IntArray8Code            |            32 |      0x20 |                      1  |
-| IntArray16Code           |            33 |      0x21 |                      2  |
-| IntArray32Code           |            34 |      0x22 |                      4  |
-| IntArray64Code           |            35 |      0x23 |                      8  |
+| Name of Type Code                     | Decimal Value | Hex Value | Bytes of Content Length | Element Size |
+|---------------------------------------|---------------|-----------|-------------------------|--------------|
+| Signed Byte Array w/ 8-bit Length     |             8 |      0x08 |                       1 |            1 |
+| Signed Byte Array w/ 16-bit Length    |             9 |      0x09 |                       2 |            1 |
+| Signed Byte Array w/ 32-bit Length    |            10 |      0x0A |                       4 |            1 |
+| Signed Byte Array w/ 64-bit Length    |            11 |      0x0B |                       8 |            1 |
+|                                       |               |           |                         |              |
+| Unsigned Byte Array w/ 8-bit Length   |            13 |      0x0D |                       1 |            1 |
+| Unsigned Byte Array w/ 16-bit Length  |            14 |      0x0E |                       2 |            1 |
+| Unsigned Byte Array w/ 32-bit Length  |            15 |      0x0F |                       4 |            1 |
+| Unsigned Byte Array w/ 64-bit Length  |            16 |      0x10 |                       8 |            1 |
+|                                       |               |           |                         |              |
+| Signed Short Array w/ 8-bit Length    |            19 |      0x13 |                       1 |            2 |
+| Signed Short Array w/ 16-bit Length   |            20 |      0x14 |                       2 |            2 |
+| Signed Short Array w/ 32-bit Length   |            21 |      0x15 |                       4 |            2 |
+| Signed Short Array w/ 64-bit Length   |            22 |      0x16 |                       8 |            2 |
+|                                       |               |           |                         |              |
+| Unsigned Short Array w/ 8-bit Length  |            25 |      0x19 |                       1 |            2 |
+| Unsigned Short Array w/ 16-bit Length |            26 |      0x1A |                       2 |            2 |
+| Unsigned Short Array w/ 32-bit Length |            27 |      0x1B |                       4 |            2 |
+| Unsigned Short Array w/ 64-bit Length |            28 |      0x1C |                       8 |            2 |
+|                                       |               |           |                         |              |
+| Signed Int Array w/ 8-bit Length      |            32 |      0x20 |                       1 |            4 |
+| Signed Int Array w/ 16-bit Length     |            33 |      0x21 |                       2 |            4 |
+| Signed Int Array w/ 32-bit Length     |            34 |      0x22 |                       4 |            4 |
+| Signed Int Array w/ 64-bit Length     |            35 |      0x23 |                       8 |            4 |
+|                                       |               |           |                         |              |
+| Unsigned Int Array w/ 8-bit Length    |            39 |      0x27 |                       1 |            4 |
+| Unsigned Int Array w/ 16-bit Length   |            40 |      0x28 |                       2 |            4 |
+| Unsigned Int Array w/ 32-bit Length   |            41 |      0x29 |                       4 |            4 |
+| Unsigned Int Array w/ 64-bit Length   |            42 |      0x2A |                       8 |            4 |
+|                                       |               |           |                         |              |
+| Unsigned Long Array w/ 8-bit Length   |            55 |      0x37 |                       1 |            8 |
+| Unsigned Long Array w/ 16-bit Length  |            56 |      0x38 |                       2 |            8 |
+| Unsigned Long Array w/ 32-bit Length  |            57 |      0x39 |                       4 |            8 |
+| Unsigned Long Array w/ 64-bit Length  |            58 |      0x3A |                       8 |            8 |
+|                                       |               |           |                         |              |
+| Signed Long Array w/ 8-bit Length     |            47 |      0x2F |                       1 |            8 |
+| Signed Long Array w/ 16-bit Length    |            48 |      0x30 |                       2 |            8 |
+| Signed Long Array w/ 32-bit Length    |            49 |      0x31 |                       4 |            8 |
+| Signed Long Array w/ 64-bit Length    |            50 |      0x32 |                       8 |            8 |
 
-### Unsigned 32-bit integers
----
-
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| UnsignedInt8Code         |            36 |      0x24 |                       0 |
-| UnsignedInt16Code        |            37 |      0x25 |                       0 |
-| UnsignedInt32Code        |            38 |      0x26 |                       0 |
-| UnsignedIntArray8Code    |            39 |      0x27 |                       1 |
-| UnsignedIntArray16Code   |            40 |      0x28 |                       2 |
-| UnsignedIntArray32Code   |            41 |      0x29 |                       4 |
-| UnsignedIntArray64Code   |            42 |      0x2A |                       8 |
-
-### Signed 64-bit integers
----
-
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| Long8Code                |            43 |      0x2B |                       0 |
-| Long16Code               |            44 |      0x2C |                       0 |
-| Long32Code               |            45 |      0x2D |                       0 |
-| Long64Code               |            46 |      0x2E |                       0 |
-| LongArray8Code           |            47 |      0x2F |                       1 |
-| LongArray16Code          |            48 |      0x30 |                       2 |
-| LongArray32Code          |            49 |      0x31 |                       4 |
-| LongArray64Code          |            50 |      0x32 |                       8 |
-
-### Unsigned 64-bit integers
----
-
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| UnsignedLong8Code        |            51 |      0x33 |                       0 |
-| UnsignedLong16Code       |            52 |      0x34 |                       0 |
-| UnsignedLong32Code       |            53 |      0x35 |                       0 |
-| UnsignedLong64Code       |            54 |      0x36 |                       0 |
-| UnsignedLongArray8Code   |            55 |      0x37 |                       1 |
-| UnsignedLongArray16Code  |            56 |      0x38 |                       2 |
-| UnsignedLongArray32Code  |            57 |      0x39 |                       4 |
-| UnsignedLongArray64Code  |            58 |      0x3A |                       8 |
 
 ### 64-bit double-precision floating-point
 ---
