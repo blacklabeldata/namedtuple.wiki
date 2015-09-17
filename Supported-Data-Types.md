@@ -26,31 +26,42 @@ Field Data          - Field content
 
 ## Type Codes
 
-Type codes represent the type of a particular field.
-
-The 'Decimal Value' column is the actual unsigned type code represented as an unsigned byte. The 'Bytes of Content Length' column records the number of bytes needed to store the data or array length.
+Type codes represent the type of a particular field. All current type codes are represented as a single unsigned byte.
 
 #### Size Optimizations
+
+Several optimizations were made in the design to facilitate smaller encodings at the cost of complexity in some cases.
 
 - Integers, signed and unsigned, are encoded using the smallest number of bits which can accurately represent the number.
 - Arrays are encoded similary to integers by storing the array length (number of elements) in the smallest unsigned integer which still accurately represents the number of elements in the array.
 - Integers, floating-point numbers, timestamps and booleans do not require lengths. These types only have a type code followed by the data.
 
+#### How to read the following tables
+
+- *Name of Type Code* is simply that. This column describes the field type and encoding details.
+- *Decimal Value* is the decimal representation of the type code. It is a single unsigned byte
+- *Bytes of Content Length* is the number of bytes following the type code which describe how large the content is.
+-- This column records the number of bytes needed to store the data or array length.
+
+## Types
 
 ### Booleans
 ---
 
+Booleans are represented as a single byte, the type code. They are the only type which do not also have field data along with the type code. The type code itself represents the boolean value.
+
 | Name of Type Code        | Decimal Value | Bytes of Content Length |
 |--------------------------|---------------|-------------------------|
-| BooleanCode              |           2   |                      0  |
+| True                     |           1   |                      0  |
+| False                    |           2   |                      0  |
 
 ### Boolean Arrays
 
-Boolean arrays are simply an array of bytes with particular semantics. Each byte is a boolean value. Any non zero byte is treated as `true`. All array types have a type code and the number of items in the array.
+Boolean arrays are simply an array of bytes with particular semantics. Each byte is a boolean value and any non zero byte is treated as `true`. All array types have a type code and the number of items in the array.
 
 Depending on the number of elements in the array, the smallest unsigned integer is used to represent the length.
 
-For instance, if there are only 200 elements in the list, a single unsigned byte can represent the full length of the array. If the array is 300 elements long, then the length must be stored in a 16-bit unsigned integer.
+For instance, if there are only 200 elements in the list, a single unsigned byte can represent the full length of the array. If the array is 300 elements long, then the length must be stored in a 16-bit unsigned integer. All array types are encoded similarly.
 
 
 | Name of Type Code        | Decimal Value | Bytes of Content Length |
