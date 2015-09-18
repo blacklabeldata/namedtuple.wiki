@@ -175,30 +175,36 @@ Array lengths are encoded in the most efficient way possible. For example, an ar
 | Signed Long Array w/ 64-bit Length    |            50 |      0x32 |                       8 |            8 |
 
 
-### 64-bit double-precision floating-point
----
+### Floating-point numbers
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| DoubleCode               |            59 |      0x3B |                       0 |
-| DoubleArray8Code         |            60 |      0x3C |                       1 |
-| DoubleArray16Code        |            61 |      0x3D |                       2 |
-| DoubleArray32Code        |            62 |      0x3E |                       4 |
-| DoubleArray64Code        |            63 |      0x3F |                       8 |
+Floating point numbers are treated very similar to integers. Both double and single precision numbers only have a type code directly followed by the value.
 
-### 32-bit double-precision floating-point
----
+| Name of Type Code | Decimal Value | Hex Value |
+|-------------------|---------------|-----------|
+| Float             |            64 |      0x40 |
+| Double            |            59 |      0x3B |
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| FloatCode                |            64 |      0x40 |                       0 |
-| FloatArray8Code          |            65 |      0x41 |                       1 |
-| FloatArray16Code         |            66 |      0x42 |                       2 |
-| FloatArray32Code         |            67 |      0x43 |                       4 |
-| FloatArray64Code         |            68 |      0x44 |                       8 |
+### Floating-point Arrays
+
+Floating-point arrays consist of a type code, an efficiently encoded length, and the values. Once again the array length is the number of elements in the array, NOT the byte length. The number of bytes used for the value depends on the type code and the number of elements. In arrays, all floats are 32-bit and all doubles are 64-bit.
+
+| Name of Type Code              | Decimal Value | Hex Value | Bytes of Content Length | Element Size |
+|--------------------------------|---------------|-----------|-------------------------|--------------|
+| Float Array w/ 8-bit length    |            65 |      0x41 |                       1 |            4 |
+| Float Array w/ 16-bit length   |            66 |      0x42 |                       2 |            4 |
+| Float Array w/ 32-bit length   |            67 |      0x43 |                       4 |            4 |
+| Float Array w/ 64-bit length   |            68 |      0x44 |                       8 |            4 |
+|                                |               |           |                         |              |
+| Double Array w/ 8-bit length   |            60 |      0x3C |                       1 |            8 |
+| Double Array w/ 16-bit length  |            61 |      0x3D |                       2 |            8 |
+| Double Array w/ 32-bit length  |            62 |      0x3E |                       4 |            8 |
+| Double Array w/ 64-bit length  |            63 |      0x3F |                       8 |            8 |
+
 
 ### Strings
 ---
+
+Strings are unique.
 
 | Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
 |--------------------------|---------------|-----------|-------------------------|
@@ -206,6 +212,10 @@ Array lengths are encoded in the most efficient way possible. For example, an ar
 | String16Code             |            70 |      0x46 |                       2 |
 | String32Code             |            71 |      0x47 |                       4 |
 | String64Code             |            72 |      0x48 |                       8 |
+
+
+| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
+|--------------------------|---------------|-----------|-------------------------|
 | StringArray8Code         |            73 |      0x49 |                       1 |
 | StringArray16Code        |            74 |      0x4A |                       2 |
 | StringArray32Code        |            75 |      0x4B |                       4 |
