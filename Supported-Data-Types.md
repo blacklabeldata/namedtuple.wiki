@@ -204,33 +204,44 @@ Floating-point arrays consist of a type code, an efficiently encoded length, and
 ### Strings
 ---
 
-Strings are unique.
+Strings are unique among the other field types. They are UTF-8 encoded byte arrays. Strings consist of a type code, a length and a byte array. The type code determines the number of bytes which store the length of the string. Strings are encoded in a similar way to the integer and float arrays. The string length is stored using the fewest number of bits allowed (power of 2).
 
 | Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
 |--------------------------|---------------|-----------|-------------------------|
-| String8Code              |            69 |      0x45 |                       1 |
-| String16Code             |            70 |      0x46 |                       2 |
-| String32Code             |            71 |      0x47 |                       4 |
-| String64Code             |            72 |      0x48 |                       8 |
+| String w/ 8-bit length   |            69 |      0x45 |                       1 |
+| String w/ 16-bit length  |            70 |      0x46 |                       2 |
+| String w/ 32-bit length  |            71 |      0x47 |                       4 |
+| String w/ 64-bit length  |            72 |      0x48 |                       8 |
 
+### String Arrays
+---
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| StringArray8Code         |            73 |      0x49 |                       1 |
-| StringArray16Code        |            74 |      0x4A |                       2 |
-| StringArray32Code        |            75 |      0x4B |                       4 |
-| StringArray64Code        |            76 |      0x4C |                       8 |
+String arrays are unique among the other array types as the elements can be different lengths. They consist of a type code and a length. The length represents the number of elements in the array. Each element in the array is encoded as a single string would be with a type code, a length and the UTF-8 data. The array has been read completely when the number of elements have been read.
+
+After reading the string array header (type code and length) the next byte should be a string type code if the array length is greater than 0. If the next byte (after the length) is not a string type code, an error should be raised.
+
+| Name of Type Code              | Decimal Value | Hex Value | Bytes of Content Length |
+|--------------------------------|---------------|-----------|-------------------------|
+| String Array w/ 8-bit length   |            73 |      0x49 |                       1 |
+| String Array w/ 16-bit length  |            74 |      0x4A |                       2 |
+| String Array w/ 32-bit length  |            75 |      0x4B |                       4 |
+| String Array w/ 64-bit length  |            76 |      0x4C |                       8 |
 
 ### Timestamps
 ---
 
-| Name of Type Code        | Decimal Value | Hex Value | Bytes of Content Length |
-|--------------------------|---------------|-----------|-------------------------|
-| TimestampCode            |            77 |      0x4D |                       0 |
-| TimestampArray8Code      |            78 |      0x4E |                       1 |
-| TimestampArray16Code     |            79 |      0x4F |                       2 |
-| TimestampArray32Code     |            80 |      0x50 |                       4 |
-| TimestampArray64Code     |            81 |      0x51 |                       8 |
+Timestamps are one of the simplest types as they only have a type code and a value. The value is a signed 64-bit integer in nanoseconds UTC.
+
+Timestam arrays are a special integer arary. The binary representation of a timestamp array is nearly identical to a signed 64-bit integer array. The only difference is the type code.
+
+| Name of Type Code                 | Decimal Value | Hex Value | Bytes of Content Length | Element Size |
+|-----------------------------------|---------------|-----------|-------------------------|--------------|
+| Timestamp                         |            77 |      0x4D |                       0 |            8 |
+|                                   |               |           |                         |              |
+| Timestamp Array w/ 8-bit length   |            78 |      0x4E |                       1 |            8 |
+| Timestamp Array w/ 16-bit length  |            79 |      0x4F |                       2 |            8 |
+| Timestamp Array w/ 32-bit length  |            80 |      0x50 |                       4 |            8 |
+| Timestamp Array w/ 64-bit length  |            81 |      0x51 |                       8 |            8 |
 
 ### Tuples
 ---
